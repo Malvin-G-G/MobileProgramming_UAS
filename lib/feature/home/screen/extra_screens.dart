@@ -1,10 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../core/providers/shared_prefs_provider.dart';
-import '../../../core/router/app_routes.dart';
-import '../../auth/providers/auth_provider.dart';
 import '../../languages/language_select/providers/language_provider.dart';
 import '../../lesson/data/lesson_catalog.dart';
 import '../../progress/providers/progress_provider.dart';
@@ -92,25 +89,4 @@ class _Metric extends StatelessWidget {
   final IconData icon; final String title; final String value;
   @override
   Widget build(BuildContext context) => Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(children: [Icon(icon, size: 28), const SizedBox(height: 8), Text(value, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold)), Text(title)])));
-}
-
-class ProfileScreen extends ConsumerWidget {
-  const ProfileScreen({super.key});
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final user = ref.watch(authProvider).value;
-    final p = ref.watch(progressProvider).value;
-    return Scaffold(appBar: AppBar(title: const Text('Profil')), body: ListView(padding: const EdgeInsets.all(20), children: [
-      CircleAvatar(radius: 42, child: Text((user?.username.isNotEmpty ?? false) ? user!.username[0].toUpperCase() : '?', style: const TextStyle(fontSize: 32))),
-      const SizedBox(height: 12), Center(child: Text(user?.username ?? 'Pengguna', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold))),
-      Center(child: Text(user?.email ?? '')),
-      const SizedBox(height: 24),
-      _Metric(icon: Icons.bolt, title: 'Total XP', value: '${p?.xp ?? 0}'),
-      _Metric(icon: Icons.star, title: 'Level', value: '${p?.level ?? 1}'),
-      _Metric(icon: Icons.menu_book, title: 'Lesson selesai', value: '${p?.completed.length ?? 0}'),
-      const SizedBox(height: 16),
-      ListTile(leading: const Icon(Icons.language), title: const Text('Ganti bahasa'), trailing: const Icon(Icons.chevron_right), onTap: () => context.go(AppRoutes.language)),
-      ListTile(leading: const Icon(Icons.logout, color: Colors.red), title: const Text('Keluar akun'), onTap: () async { await ref.read(authProvider.notifier).logout(); if (context.mounted) context.go(AppRoutes.login); }),
-    ]));
-  }
 }
