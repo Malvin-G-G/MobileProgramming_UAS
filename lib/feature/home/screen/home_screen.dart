@@ -10,6 +10,7 @@ import 'package:uas_duolingo/feature/languages/language_select/providers/languag
 import 'package:uas_duolingo/feature/progress/providers/progress_provider.dart';
 import 'package:uas_duolingo/feature/profile/screen/profile_screen.dart';
 import 'package:uas_duolingo/feature/achievement/widgets/achievement_watcher.dart';
+import 'package:uas_duolingo/feature/statistic/statistics_screen.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
