@@ -8,6 +8,7 @@ import 'package:uas_duolingo/feature/home/widgets/stats_header.dart';
 import 'package:uas_duolingo/feature/languages/language_select/models/language.dart';
 import 'package:uas_duolingo/feature/languages/language_select/providers/language_provider.dart';
 import 'package:uas_duolingo/feature/progress/providers/progress_provider.dart';
+import 'package:uas_duolingo/feature/profile/screen/profile_screen.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -57,10 +58,22 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 class _LanguageBadge extends StatelessWidget {
   const _LanguageBadge({required this.language});
   final Language? language;
+
   @override
-  Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
-    Text(language?.flag ?? '🌍', style: const TextStyle(fontSize: 28)),
-    const SizedBox(width: 5),
-    Text(language?.name ?? 'Bahasa', style: const TextStyle(fontWeight: FontWeight.bold)),
-  ]);
+  Widget build(BuildContext context) {
+    final flag = language?.flag;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        (flag != null && flag.isNotEmpty)
+            ? Text(flag, style: const TextStyle(fontSize: 28))
+            : const Icon(Icons.public, size: 28),
+        const SizedBox(width: 5),
+        Text(
+          language?.name ?? 'Bahasa',
+          style: const TextStyle(fontWeight: FontWeight.bold),
+        ),
+      ],
+    );
+  }
 }
