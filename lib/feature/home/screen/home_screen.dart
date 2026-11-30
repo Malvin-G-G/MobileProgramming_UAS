@@ -9,6 +9,7 @@ import 'package:uas_duolingo/feature/languages/language_select/models/language.d
 import 'package:uas_duolingo/feature/languages/language_select/providers/language_provider.dart';
 import 'package:uas_duolingo/feature/progress/providers/progress_provider.dart';
 import 'package:uas_duolingo/feature/profile/screen/profile_screen.dart';
+import 'package:uas_duolingo/feature/achievement/widgets/achievement_watcher.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -23,32 +24,54 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final language = languageByCode(ref.watch(selectedLanguageProvider));
     final progress = ref.watch(progressProvider).value;
     final pages = [
-      Column(children: [
-        StatsHeader(
-          leading: _LanguageBadge(language: language),
-          xp: progress?.xp ?? 0,
-          hearts: progress?.hearts ?? 0,
-          level: progress?.level ?? 1,
-          streak: progress?.currentStreak ?? 0,
-          streakActive: progress?.studiedToday ?? false,
-        ),
-        const Divider(height: 1, color: AppColors.border),
-        const Expanded(child: LearningPath()),
-      ]),
+      Column(
+        children: [
+          StatsHeader(
+            leading: _LanguageBadge(language: language),
+            xp: progress?.xp ?? 0,
+            hearts: progress?.hearts ?? 0,
+            level: progress?.level ?? 1,
+            streak: progress?.currentStreak ?? 0,
+            streakActive: progress?.studiedToday ?? false,
+          ),
+          const Divider(height: 1, color: AppColors.border),
+          const Expanded(child: LearningPath()),
+        ],
+      ),
       const VocabularyScreen(),
       const StatisticsScreen(),
       const ProfileScreen(),
     ];
     return Scaffold(
-      body: SafeArea(child: IndexedStack(index: _tab, children: pages)),
+      body: SafeArea(
+        child: AchievementWatcher(
+          child: IndexedStack(index: _tab, children: pages),
+        ),
+      ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _tab,
         onDestinationSelected: (index) => setState(() => _tab = index),
         destinations: const [
-          NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Belajar'),
-          NavigationDestination(icon: Icon(Icons.menu_book_outlined), selectedIcon: Icon(Icons.menu_book), label: 'Kamus'),
-          NavigationDestination(icon: Icon(Icons.bar_chart_outlined), selectedIcon: Icon(Icons.bar_chart), label: 'Statistik'),
-          NavigationDestination(icon: Icon(Icons.person_outline), selectedIcon: Icon(Icons.person), label: 'Profil'),
+          NavigationDestination(
+            icon: Icon(Icons.home_outlined),
+            selectedIcon: Icon(Icons.home),
+            label: 'Belajar',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.menu_book_outlined),
+            selectedIcon: Icon(Icons.menu_book),
+            label: 'Kamus',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.bar_chart_outlined),
+            selectedIcon: Icon(Icons.bar_chart),
+            label: 'Statistik',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.person_outline),
+            selectedIcon: Icon(Icons.person),
+            label: 'Profil',
+          ),
         ],
       ),
     );
