@@ -64,29 +64,3 @@ class _VocabularyScreenState extends ConsumerState<VocabularyScreen> {
     );
   }
 }
-
-class StatisticsScreen extends ConsumerWidget {
-  const StatisticsScreen({super.key});
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final p = ref.watch(progressProvider).value;
-    final xp = p?.xp ?? 0;
-    final done = p?.completed.length ?? 0;
-    return Scaffold(appBar: AppBar(title: const Text('Statistik belajar')), body: ListView(padding: const EdgeInsets.all(20), children: [
-      Card(child: Padding(padding: const EdgeInsets.all(20), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [const Text('Total XP'), Text('$xp XP', style: const TextStyle(fontSize: 34, fontWeight: FontWeight.bold)), const SizedBox(height: 8), LinearProgressIndicator(value: (xp % 100) / 100), Text('${xp % 100}/100 XP menuju level berikutnya')]))),
-      const SizedBox(height: 12),
-      Row(children: [Expanded(child: _Metric(icon: Icons.school, title: 'Lesson selesai', value: '$done')), const SizedBox(width: 12), Expanded(child: _Metric(icon: Icons.bolt, title: 'Level', value: '${p?.level ?? 1}'))]),
-      const SizedBox(height: 20),
-      const Text('Target belajar harian', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-      const SizedBox(height: 8),
-      const Text('Selesaikan minimal satu lesson setiap hari untuk menjaga konsistensi belajarmu.'),
-    ]));
-  }
-}
-
-class _Metric extends StatelessWidget {
-  const _Metric({required this.icon, required this.title, required this.value});
-  final IconData icon; final String title; final String value;
-  @override
-  Widget build(BuildContext context) => Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(children: [Icon(icon, size: 28), const SizedBox(height: 8), Text(value, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold)), Text(title)])));
-}
