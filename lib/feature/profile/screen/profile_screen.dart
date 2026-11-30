@@ -8,6 +8,7 @@ import 'package:uas_duolingo/feature/auth/providers/auth_provider.dart';
 import 'package:uas_duolingo/feature/progress/data/progress_repository.dart';
 import 'package:uas_duolingo/feature/progress/data/progress_tool.dart';
 import 'package:uas_duolingo/feature/progress/providers/progress_provider.dart';
+import 'package:uas_duolingo/feature/achievement/widgets/achievements_section.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -31,7 +32,9 @@ class ProfileScreen extends ConsumerWidget {
           _StatGrid(p: p),
           const SizedBox(height: 20),
           _DailyGoalCard(p: p),
-          const SizedBox(height: 8),
+          const SizedBox(height: 20), 
+          const AchievementsSection(), 
+          const SizedBox(height: 12),
           ListTile(
             leading: const Icon(Icons.language),
             title: const Text('Change language'),
