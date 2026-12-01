@@ -11,6 +11,8 @@ import 'package:uas_duolingo/feature/progress/providers/progress_provider.dart';
 import 'package:uas_duolingo/feature/profile/screen/profile_screen.dart';
 import 'package:uas_duolingo/feature/achievement/widgets/achievement_watcher.dart';
 import 'package:uas_duolingo/feature/statistic/statistics_screen.dart';
+import 'package:uas_duolingo/feature/leaderboard/leaderboard_bubble.dart';
+import 'package:uas_duolingo/feature/leaderboard/leaderboard_panel.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -43,10 +45,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       const StatisticsScreen(),
       const ProfileScreen(),
     ];
+
     return Scaffold(
+      endDrawer: const LeaderboardDrawer(),
       body: SafeArea(
         child: AchievementWatcher(
-          child: IndexedStack(index: _tab, children: pages),
+          child: Stack(
+            children: [
+              IndexedStack(index: _tab, children: pages),
+              const LeaderboardBubble(),
+            ],
+          ),
         ),
       ),
       bottomNavigationBar: NavigationBar(
@@ -56,22 +65,22 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           NavigationDestination(
             icon: Icon(Icons.home_outlined),
             selectedIcon: Icon(Icons.home),
-            label: 'Belajar',
+            label: 'Learn',
           ),
           NavigationDestination(
             icon: Icon(Icons.menu_book_outlined),
             selectedIcon: Icon(Icons.menu_book),
-            label: 'Kamus',
+            label: 'Dictionary',
           ),
           NavigationDestination(
             icon: Icon(Icons.bar_chart_outlined),
             selectedIcon: Icon(Icons.bar_chart),
-            label: 'Statistik',
+            label: 'Stats',
           ),
           NavigationDestination(
             icon: Icon(Icons.person_outline),
             selectedIcon: Icon(Icons.person),
-            label: 'Profil',
+            label: 'Profile',
           ),
         ],
       ),
@@ -94,7 +103,7 @@ class _LanguageBadge extends StatelessWidget {
             : const Icon(Icons.public, size: 28),
         const SizedBox(width: 5),
         Text(
-          language?.name ?? 'Bahasa',
+          language?.name ?? 'language',
           style: const TextStyle(fontWeight: FontWeight.bold),
         ),
       ],
