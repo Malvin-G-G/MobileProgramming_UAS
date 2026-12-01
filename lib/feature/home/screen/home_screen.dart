@@ -45,18 +45,23 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final language = languageByCode(ref.watch(selectedLanguageProvider));
     final progress = ref.watch(progressProvider).value;
     final pages = [
-      Column(
+      Stack(
         children: [
-          StatsHeader(
-            leading: _LanguageBadge(language: language),
-            xp: progress?.xp ?? 0,
-            hearts: progress?.hearts ?? 0,
-            level: progress?.level ?? 1,
-            streak: progress?.currentStreak ?? 0,
-            streakActive: progress?.studiedToday ?? false,
+          Column(
+            children: [
+              StatsHeader(
+                leading: _LanguageBadge(language: language),
+                xp: progress?.xp ?? 0,
+                hearts: progress?.hearts ?? 0,
+                level: progress?.level ?? 1,
+                streak: progress?.currentStreak ?? 0,
+                streakActive: progress?.studiedToday ?? false,
+              ),
+              const Divider(height: 1, color: AppColors.border),
+              const Expanded(child: LearningPath()),
+            ],
           ),
-          const Divider(height: 1, color: AppColors.border),
-          const Expanded(child: LearningPath()),
+          const LeaderboardBubble(),
         ],
       ),
       const VocabularyScreen(),
@@ -67,9 +72,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final inset = MediaQuery.of(context).padding.bottom;
 
     return Scaffold(
-      endDrawer: const LeaderboardDrawer(),
-      // Nav bar dibuat sebagai overlay (bukan bottomNavigationBar) supaya area
-      // di belakang benjolan transparan dan menampilkan isi halaman.
+      endDrawer: _tab == 0 ? const LeaderboardDrawer() : null,
+      endDrawerEnableOpenDragGesture: _tab == 0,
       body: Stack(
         fit: StackFit.expand,
         children: [
@@ -78,24 +82,19 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             child: SafeArea(
               bottom: false,
               child: AchievementWatcher(
-                child: Stack(
+                child: PageView(
+                  controller: _controller,
+                  onPageChanged: (index) => setState(() => _tab = index),
                   children: [
-                    PageView(
-                      controller: _controller,
-                      onPageChanged: (index) => setState(() => _tab = index),
-                      children: [
-                        for (int i = 0; i < pages.length; i++)
-                          _KeepAlivePage(
-                            child: _FadePage(
-                              controller: _controller,
-                              index: i,
-                              selected: _tab,
-                              child: pages[i],
-                            ),
-                          ),
-                      ],
-                    ),
-                    const LeaderboardBubble(),
+                    for (int i = 0; i < pages.length; i++)
+                      _KeepAlivePage(
+                        child: _FadePage(
+                          controller: _controller,
+                          index: i,
+                          selected: _tab,
+                          child: pages[i],
+                        ),
+                      ),
                   ],
                 ),
               ),
@@ -156,9 +155,6 @@ double _pageOf(PageController controller, int fallback) {
   return fallback.toDouble();
 }
 
-/// Menggambar seluruh nav bar sebagai SATU bentuk: bar putih dengan
-/// "benjolan" yang bergerak mengikuti tab terpilih (seperti perut ulat yang
-/// menelan mangsa). Warna ungu memudar halus sampai putih.
 class _NavBarPainter extends CustomPainter {
   const _NavBarPainter({
     required this.centerX,
@@ -167,20 +163,16 @@ class _NavBarPainter extends CustomPainter {
   });
 
   final double centerX;
-
-  /// 0 = diam di tab, 1 = sedang di tengah perpindahan
   final double motion;
-
-  /// tinggi benjolan di atas bar
   final double lift;
 
   @override
   void paint(Canvas canvas, Size size) {
     final w = size.width;
     final h = size.height;
-    final yT = lift; // garis atas bar
-    final yTop = 3 * motion; // puncak benjolan (turun sedikit saat bergerak)
-    final bw = 56 + 14 * motion; // lebar dasar benjolan (melebar saat bergerak)
+    final yT = lift;
+    final yTop = 3 * motion; // Bump PEak
+    final bw = 56 + 14 * motion;
     const corner = 24.0;
 
     final bar = Path()
@@ -211,10 +203,8 @@ class _NavBarPainter extends CustomPainter {
       ..lineTo(centerX - bw, yT + 12)
       ..close();
 
-    // satu bentuk menyatu (bar + benjolan)
     final shape = Path.combine(PathOperation.union, bar, hill);
 
-    // bayangan lembut
     canvas.drawPath(
       shape.shift(const Offset(0, -4)),
       Paint()
@@ -222,10 +212,8 @@ class _NavBarPainter extends CustomPainter {
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8),
     );
 
-    // dasar putih
     canvas.drawPath(shape, Paint()..color = Colors.white);
 
-    // ungu gradient yang memudar halus sampai putih
     canvas.drawPath(
       shape,
       Paint()
