@@ -6,10 +6,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uas_duolingo/core/theme/app_colors.dart';
 import 'package:uas_duolingo/feature/leaderboard/leaderboard_panel.dart';
 
-/// Bubble Liga yang menempel di sisi kanan layar.
-/// Ketuk untuk membuka panel peringkat, geser naik-turun untuk memindahkan.
-/// Harus diletakkan sebagai anak langsung dari Stack di dalam body Scaffold
-/// yang punya endDrawer = LeaderboardDrawer.
 class LeaderboardBubble extends ConsumerStatefulWidget {
   const LeaderboardBubble({super.key});
 

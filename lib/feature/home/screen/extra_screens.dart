@@ -14,6 +14,7 @@ class VocabularyScreen extends ConsumerStatefulWidget {
 
 class _VocabularyScreenState extends ConsumerState<VocabularyScreen> {
   String query = '';
+  bool showFavorites = false;
   final Set<String> favorites = {};
 
   @override
@@ -32,16 +33,25 @@ class _VocabularyScreenState extends ConsumerState<VocabularyScreen> {
     final filtered = words.where((w) {
       final target = code == 'jp' ? w.ja : w.en;
       final meaning = code == 'jp' ? w.en : w.ind;
+      if (showFavorites && !favorites.contains('$target|$meaning')) return false;
       return '$target $meaning'.toLowerCase().contains(query.toLowerCase());
     }).toList();
     return Scaffold(
       appBar: AppBar(title: const Text('Kamus kosakata')),
       body: Column(children: [
+        Padding(padding: const EdgeInsets.fromLTRB(16, 8, 16, 0), child: SegmentedButton<bool>(
+          segments: const [
+            ButtonSegment(value: false, label: Text('All'), icon: Icon(Icons.menu_book)),
+            ButtonSegment(value: true, label: Text('Favorites'), icon: Icon(Icons.favorite)),
+          ],
+          selected: {showFavorites},
+          onSelectionChanged: (v) => setState(() => showFavorites = v.first),
+        )),
         Padding(padding: const EdgeInsets.all(16), child: TextField(
           decoration: InputDecoration(prefixIcon: const Icon(Icons.search), hintText: 'Cari kosakata...', border: OutlineInputBorder(borderRadius: BorderRadius.circular(16))),
           onChanged: (v) => setState(() => query = v),
         )),
-        Expanded(child: ListView.separated(
+        Expanded(child: filtered.isEmpty && showFavorites ? const Center(child: Text('No favorites found.')) : ListView.separated(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           itemCount: filtered.length,
           separatorBuilder: (_, __) => const Divider(height: 1),
