@@ -3,6 +3,15 @@ import 'package:flutter/material.dart';
 import 'package:uas_duolingo/core/theme/app_colors.dart';
 import 'package:uas_duolingo/feature/home/models/learning_node.dart';
 
+// green ring colour
+const Color _ringLight = Color(0xFF58D68D);
+const Color _ringDark = Color(0xFF2E9E5B);
+
+const double _ringGap = 1;
+const double _ringStroke = 6;
+const double _ringDepth = 4;
+const double _stageEdge = 6;
+
 class PathNode extends StatefulWidget {
   const PathNode({super.key, required this.node, required this.onTap});
 
@@ -50,6 +59,8 @@ class _PathNodeState extends State<PathNode> {
     }
 
     final locked = node.status == NodeStatus.locked;
+    final done = node.status == NodeStatus.done;
+    const ringInset = _stageEdge + _ringGap + _ringStroke + _ringDepth;
 
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
@@ -67,16 +78,37 @@ class _PathNodeState extends State<PathNode> {
               width: PathNode.circleSize,
               height: PathNode.circleSize,
               transform: Matrix4.translationValues(0, _pressed ? 4 : 0, 0),
-              decoration: BoxDecoration(
-                color: face,
-                shape: BoxShape.circle,
-                boxShadow: [
-                  BoxShadow(color: edge, offset: Offset(0, _pressed ? 2 : 6)),
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  if (done)
+                    Positioned(
+                      left: -ringInset,
+                      top: -ringInset,
+                      right: -ringInset,
+                      bottom: -ringInset,
+                      child: const CustomPaint(painter: _RingPainter()),
+                    ),
+                  Positioned.fill(
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 80),
+                      decoration: BoxDecoration(
+                        color: face,
+                        shape: BoxShape.circle,
+                        boxShadow: [
+                          BoxShadow(
+                            color: edge,
+                            offset: Offset(0, _pressed ? 2 : 6),
+                          ),
+                        ],
+                      ),
+                      child: Icon(icon, color: iconColor, size: 36),
+                    ),
+                  ),
                 ],
               ),
-              child: Icon(icon, color: iconColor, size: 36),
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: done ? ringInset + 2 : 12),
             Text(
               node.title,
               textAlign: TextAlign.center,
@@ -93,4 +125,31 @@ class _PathNodeState extends State<PathNode> {
       ),
     );
   }
+}
+
+// ring
+class _RingPainter extends CustomPainter {
+  const _RingPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = size.center(Offset.zero);
+    final radius = size.width / 2 - _ringStroke / 2 - _ringDepth;
+
+    Paint stroke(Color c) => Paint()
+      ..color = c
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = _ringStroke
+      ..isAntiAlias = true;
+
+    canvas.drawCircle(
+      center + const Offset(0, _ringDepth),
+      radius,
+      stroke(_ringDark),
+    );
+    canvas.drawCircle(center, radius, stroke(_ringLight));
+  }
+
+  @override
+  bool shouldRepaint(covariant _RingPainter old) => false;
 }
