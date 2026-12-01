@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -26,12 +24,11 @@ class LeaderEntry {
   final int lessons;
   final int streak;
   final bool isMe;
-  final bool isDemo; // rival contoh, bukan akun nyata
+  final bool isDemo; // dummy
 
   int get level => xp ~/ kXpPerLevel + 1;
 }
 
-// Rival contoh supaya papan peringkat tidak sepi saat demo.
 const List<(String, int)> _demoRivals = [
   ('person 1', 420),
   ('person 2', 360),
@@ -44,7 +41,6 @@ const List<(String, int)> _demoRivals = [
   ('person 9', 20),
 ];
 
-/// Tampilkan rival demo atau tidak (tersimpan di perangkat).
 class ShowDemoRivalsNotifier extends Notifier<bool> {
   static const String _key = 'leaderboard_show_demo';
 
@@ -60,8 +56,6 @@ class ShowDemoRivalsNotifier extends Notifier<bool> {
 final showDemoRivalsProvider =
     NotifierProvider<ShowDemoRivalsNotifier, bool>(ShowDemoRivalsNotifier.new);
 
-/// Semua akun yang pernah dibuat di perangkat ini (dibaca langsung dari
-/// database) + rival demo, diurutkan dari XP terbanyak.
 final leaderboardProvider = FutureProvider<List<LeaderEntry>>((ref) async {
   final me = ref.watch(authProvider).value;
   ref.watch(progressProvider); // muat ulang saat XP berubah
@@ -105,7 +99,6 @@ final leaderboardProvider = FutureProvider<List<LeaderEntry>>((ref) async {
   return entries;
 });
 
-/// Peringkat user yang sedang login (null kalau belum dimuat).
 final myRankProvider = Provider<int?>((ref) {
   final all = ref.watch(leaderboardProvider).value;
   final showDemo = ref.watch(showDemoRivalsProvider);
@@ -119,27 +112,10 @@ const Color _gold = AppColors.accent;
 const Color _silver = Color(0xFFB8B5C9);
 const Color _bronze = Color(0xFFCD7F32);
 
-/// Panel peringkat yang keluar dari sisi kanan layar (end drawer).
-class LeaderboardDrawer extends StatelessWidget {
-  const LeaderboardDrawer({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final width = MediaQuery.of(context).size.width;
-
-    return Drawer(
-      width: math.min(width * 0.9, 400),
-      backgroundColor: AppColors.background,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.horizontal(left: Radius.circular(28)),
-      ),
-      child: const SafeArea(child: LeaderboardPanel()),
-    );
-  }
-}
-
 class LeaderboardPanel extends ConsumerWidget {
-  const LeaderboardPanel({super.key});
+  const LeaderboardPanel({super.key, this.onClose});
+
+  final VoidCallback? onClose;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -169,7 +145,7 @@ class LeaderboardPanel extends ConsumerWidget {
               IconButton(
                 tooltip: 'Close',
                 icon: const Icon(Icons.close),
-                onPressed: () => Navigator.of(context).pop(),
+                onPressed: onClose ?? () => Navigator.of(context).pop(),
               ),
             ],
           ),

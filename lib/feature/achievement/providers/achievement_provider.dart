@@ -8,7 +8,6 @@ import 'package:uas_duolingo/feature/progress/providers/progress_provider.dart';
 
 String _key(int userId) => 'achievements_${userId}_list';
 
-/// Id pencapaian yang sudah terbuka untuk user yang sedang login.
 final unlockedAchievementsProvider = Provider<Set<String>>((ref) {
   ref.watch(progressProvider); // hitung ulang saat progress berubah
   final id = ref.watch(authProvider).value?.id;
@@ -17,9 +16,6 @@ final unlockedAchievementsProvider = Provider<Set<String>>((ref) {
   return (saved ?? <String>[]).toSet();
 });
 
-/// Cek progress terbaru, simpan pencapaian yang baru terbuka,
-/// lalu kembalikan daftarnya. Pemanggilan pertama (belum ada data tersimpan)
-/// disimpan diam-diam supaya user lama tidak kebanjiran popup.
 List<Achievement> syncAchievements(WidgetRef ref, ProgressState p) {
   final id = ref.read(authProvider).value?.id;
   if (id == null) return const [];

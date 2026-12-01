@@ -14,7 +14,6 @@ import 'package:uas_duolingo/feature/profile/screen/profile_screen.dart';
 import 'package:uas_duolingo/feature/achievement/widgets/achievement_watcher.dart';
 import 'package:uas_duolingo/feature/statistic/statistics_screen.dart';
 import 'package:uas_duolingo/feature/leaderboard/leaderboard_bubble.dart';
-import 'package:uas_duolingo/feature/leaderboard/leaderboard_panel.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -61,7 +60,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               const Expanded(child: LearningPath()),
             ],
           ),
-          const LeaderboardBubble(),
+          LeaderboardBubble(active: _tab == 0),
         ],
       ),
       const VocabularyScreen(),
@@ -72,8 +71,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final inset = MediaQuery.of(context).padding.bottom;
 
     return Scaffold(
-      endDrawer: _tab == 0 ? const LeaderboardDrawer() : null,
-      endDrawerEnableOpenDragGesture: _tab == 0,
       body: Stack(
         fit: StackFit.expand,
         children: [

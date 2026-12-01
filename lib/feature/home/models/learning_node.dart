@@ -26,9 +26,6 @@ class Unit {
   final List<LessonNode> lessons;
 }
 
-// Bentuk daftar unit untuk UI dari katalog + lesson yang sudah selesai.
-// Lesson selesai = done, lesson pertama yang belum selesai = active,
-// sisanya = locked.
 List<Unit> buildUnits(Set<String> completed) {
   var activeAssigned = false;
   final units = <Unit>[];
