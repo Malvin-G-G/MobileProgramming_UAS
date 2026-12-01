@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/providers/shared_prefs_provider.dart';
+import '../../../core/sound/sound_service.dart';
 import '../../languages/language_select/providers/language_provider.dart';
 import '../../lesson/data/lesson_catalog.dart';
 import '../../progress/providers/progress_provider.dart';
@@ -45,7 +46,10 @@ class _VocabularyScreenState extends ConsumerState<VocabularyScreen> {
             ButtonSegment(value: true, label: Text('Favorites'), icon: Icon(Icons.favorite)),
           ],
           selected: {showFavorites},
-          onSelectionChanged: (v) => setState(() => showFavorites = v.first),
+          onSelectionChanged: (v) {
+            SoundService.play('tap');
+            setState(() => showFavorites = v.first);
+          },
         )),
         Padding(padding: const EdgeInsets.all(16), child: TextField(
           decoration: InputDecoration(prefixIcon: const Icon(Icons.search), hintText: 'Cari kosakata...', border: OutlineInputBorder(borderRadius: BorderRadius.circular(16))),
@@ -65,6 +69,7 @@ class _VocabularyScreenState extends ConsumerState<VocabularyScreen> {
               icon: Icon(saved ? Icons.favorite : Icons.favorite_border, color: saved ? Colors.red : null),
               onPressed: () async {
                 setState(() => saved ? favorites.remove(key) : favorites.add(key));
+                if (!saved) SoundService.play('favorite');
                 await ref.read(sharedPrefsProvider).setStringList('vocab_favorites', favorites.toList());
               },
             ));

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:uas_duolingo/feature/auth/providers/auth_provider.dart';
 import 'package:uas_duolingo/core/router/app_routes.dart';
+import 'package:uas_duolingo/core/sound/sound_service.dart';
 import 'package:uas_duolingo/core/theme/app_colors.dart';
 import 'package:uas_duolingo/feature/languages/language_select/providers/language_provider.dart';
 import 'package:uas_duolingo/feature/onboarding/{screens,providers}/onboarding_provider.dart';
@@ -19,6 +20,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
   @override
   void initState() {
     super.initState();
+    SoundService.play('chirp');
     _goNext();
   }
 

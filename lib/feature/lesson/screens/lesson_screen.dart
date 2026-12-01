@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:uas_duolingo/core/router/app_routes.dart';
+import 'package:uas_duolingo/core/sound/sound_service.dart';
 import 'package:uas_duolingo/core/theme/app_colors.dart';
 import 'package:uas_duolingo/core/widgets/prime.button.dart';
 import '../../progress/data/progress_repository.dart';
@@ -150,6 +151,8 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
       }
     });
 
+    SoundService.play(isCorrect ? 'correct' : 'wrong');
+
     if (!isCorrect) {
       final hearts = await ref
           .read(progressProvider.notifier)
@@ -198,11 +201,15 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
           _correct++;
         }
       });
+
+      SoundService.play('correct');
     } else {
       setState(() {
         _selectedLeft = null;
         _busy = true;
       });
+
+      SoundService.play('wrong');
 
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -270,6 +277,8 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
       _xpGained = xp;
       _total = questions.length;
     });
+
+    SoundService.play('complete');
   }
 
   @override

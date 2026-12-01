@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:uas_duolingo/core/sound/sound_service.dart';
 import 'package:uas_duolingo/core/theme/app_colors.dart';
 import 'package:uas_duolingo/feature/achievement/achievement.dart';
 import 'package:uas_duolingo/feature/achievement/providers/achievement_provider.dart';
@@ -33,6 +34,7 @@ class _AchievementWatcherState extends ConsumerState<AchievementWatcher> {
   }
 
   void _showPopup(List<Achievement> fresh) {
+    SoundService.play('achievement');
     showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(

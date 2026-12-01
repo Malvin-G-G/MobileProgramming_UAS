@@ -70,18 +70,17 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Center(
-                  child: Container(
-                    width: 96,
-                    height: 96,
-                    decoration: const BoxDecoration(
-                      color: AppColors.accent,
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      Icons.translate,
-                      size: 52,
-                      color: AppColors.primaryDark,
-                    ),
+                  child: Image.asset(
+                    'assets/image/logo_circle.png',
+                    width: 110,
+                    height: 110,
+                    errorBuilder: (context, error, stackTrace) {
+                      return const SizedBox(
+                        width: 110,
+                        height: 110,
+                        child: Icon(Icons.translate, size: 52),
+                      );
+                    },
                   ),
                 ),
                 const SizedBox(height: 24),
