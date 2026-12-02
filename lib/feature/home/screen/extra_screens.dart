@@ -5,7 +5,6 @@ import '../../../core/providers/shared_prefs_provider.dart';
 import '../../../core/sound/sound_service.dart';
 import '../../languages/language_select/providers/language_provider.dart';
 import '../../lesson/data/lesson_catalog.dart';
-import '../../progress/providers/progress_provider.dart';
 
 class VocabularyScreen extends ConsumerStatefulWidget {
   const VocabularyScreen({super.key});
